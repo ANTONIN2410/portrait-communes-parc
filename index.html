@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Les communes du Parc national des Pyrénées</title>
+  <!-- icône vide : évite la requête favicon.ico en 404 dans la console -->
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.16.0/dist/maplibre-gl.css">
+  <!-- pmtiles en script classique (la version ESM demande un outil de construction) -->
+  <script src="https://unpkg.com/pmtiles@4.5.0/dist/pmtiles.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1f2a1f; }
+    #map { position: absolute; inset: 0; }
+
+    /* Panneau de légende : replié sur téléphone, ouvert sur grand écran */
+    #legende {
+      position: absolute; top: 10px; right: 10px; z-index: 2;
+      width: min(300px, calc(100vw - 20px)); max-height: calc(100% - 70px); overflow: auto;
+      background: rgba(255, 255, 255, 0.96); border-radius: 8px;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25); font-size: 14px; line-height: 1.35;
+    }
+    #legende summary {
+      min-height: 44px; display: flex; align-items: center; gap: 8px;
+      padding: 0 14px; cursor: pointer; font-weight: 600; font-size: 15px; list-style: none;
+    }
+    #legende summary::-webkit-details-marker { display: none; }
+    #legende summary::after { content: "▾"; margin-left: auto; font-size: 13px; transition: transform .2s; }
+    #legende[open] summary::after { transform: rotate(180deg); }
+    .contenu { padding: 0 14px 12px; }
+    .contenu h2 { font-size: 13px; margin: 12px 0 6px; text-transform: uppercase; letter-spacing: .03em; color: #435343; }
+    .contenu p { margin: 4px 0; }
+    .classe { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+    .carre { width: 22px; height: 16px; border: 1px solid #7a8a7a; flex: none; }
+    .trait-coeur { width: 22px; height: 0; border-top: 2.5px solid #00441b; flex: none; }
+    .note { color: #4d5a4d; font-size: 12.5px; }
+    .sources { font-size: 12px; color: #4d5a4d; }
+    #cercles { display: block; margin: 2px 0; }
+
+    /* Fiche commune : au-dessus du panneau de légende pour ne pas être masquée */
+    .maplibregl-popup { z-index: 3; }
+    .maplibregl-popup-content { padding: 12px 14px; font-size: 14px; border-radius: 8px; min-width: 210px; }
+    .maplibregl-popup-close-button { width: 36px; height: 36px; font-size: 22px; }
+    .fiche h3 { margin: 0 30px 2px 0; font-size: 16px; }
+    .fiche .statut { margin: 0 0 8px; font-size: 13px; color: #435343; }
+    .fiche table { border-collapse: collapse; width: 100%; }
+    .fiche td { padding: 2px 0; vertical-align: top; }
+    .fiche td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; padding-left: 12px; }
+    .fiche .origine { margin: 8px 0 0; font-size: 11.5px; color: #5d6a5d; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <details id="legende" open>
+    <summary>Communes du Parc national des Pyrénées</summary>
+    <div class="contenu">
+      <p class="note">69 communes ont au moins 1 % de leur territoire dans le Parc (cœur ou aire d'adhésion). Touchez une commune pour sa fiche.</p>
+
+      <h2>Part du territoire communal en cœur de parc</h2>
+      <div class="classe"><span class="carre" style="background:#006d2c"></span>45 à 61 % (4 communes)</div>
+      <div class="classe"><span class="carre" style="background:#31a354"></span>30 à 45 % (3)</div>
+      <div class="classe"><span class="carre" style="background:#74c476"></span>15 à 30 % (3)</div>
+      <div class="classe"><span class="carre" style="background:#bae4b3"></span>moins de 15 % (4)</div>
+      <div class="classe"><span class="carre" style="background:#f2f7ee"></span>aucun cœur : aire d'adhésion seule (55)</div>
+      <div class="classe"><span class="trait-coeur"></span>limite du cœur de parc</div>
+
+      <h2>Nombre d'habitants de la commune</h2>
+      <svg id="cercles" width="260" height="80" role="img" aria-label="Cercles de référence pour la population"></svg>
+      <p class="note">La surface du cercle est proportionnelle à la population municipale (INSEE, 1er janvier 2022). Tailles valables au zoom affiché.</p>
+
+      <h2>Ce que la carte ne dit pas</h2>
+      <p class="note">La population est celle de toute la commune, pas celle qui vit dans le Parc. La part en cœur est une part de surface, pas une part d'habitants : le cœur, en haute montagne, est presque inhabité.</p>
+
+      <h2>Sources</h2>
+      <p class="sources">Communes : IGN, ADMIN EXPRESS COG 2026. Population : INSEE, population municipale. Cœur et aire d'adhésion : DREAL Nouvelle-Aquitaine, SIGENA (validation du 15/09/2024). Fond : Plan IGN © IGN. Licence Ouverte 2.0. Surfaces et parts calculées par le script prepare.py du dépôt (voir le README).</p>
+    </div>
+  </details>
+
+  <script type="module">
+    import * as maplibregl from "https://unpkg.com/maplibre-gl@6.16.0/dist/maplibre-gl.mjs";
+
+    // Sur un petit écran, la légende démarre repliée pour laisser voir la carte.
+    const petitEcran = window.matchMedia("(max-width: 600px)").matches;
+    if (petitEcran) {
+      document.getElementById("legende").open = false;
+    }
+
+    // Protocole pmtiles:// (la variable pmtiles vient du script classique du <head>).
+    const protocole = new pmtiles.Protocol();
+    maplibregl.addProtocol("pmtiles", protocole.tile);
+
+    const map = new maplibregl.Map({
+      container: "map",
+      style: "https://data.geopf.fr/annexes/ressources/vectorTiles/styles/PLAN.IGN/gris.json",
+      attributionControl: { compact: true, customAttribution: "Fond : Plan IGN © IGN" },
+      maxZoom: 14,
+    });
+    map.fitBounds([[-0.733, 42.676], [0.367, 43.178]], { padding: 20, animate: false });
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
+    map.addControl(new maplibregl.ScaleControl(), "bottom-left");
+    window.map = map;
+
+    // Cercles : rayon = facteur(zoom) x racine(population), donc surface proportionnelle à la population.
+    // Les mêmes paliers servent à la carte et à la légende.
+    const PALIERS = [[6, 0.1], [8, 0.25], [10, 0.5], [12, 1.0], [14, 2.0]];
+    const rayon = ["interpolate", ["linear"], ["zoom"],
+      ...PALIERS.flatMap(([z, f]) => [z, ["*", f, ["sqrt", ["get", "population"]]]])];
+    function facteur(z) {
+      if (z <= PALIERS[0][0]) return PALIERS[0][1];
+      for (let i = 1; i < PALIERS.length; i++) {
+        const [z1, f1] = PALIERS[i];
+        const [z0, f0] = PALIERS[i - 1];
+        if (z <= z1) return f0 + (f1 - f0) * (z - z0) / (z1 - z0);
+      }
+      return PALIERS[PALIERS.length - 1][1];
+    }
+
+    // Légende des cercles : 3 cercles de référence côte à côte, à la taille du zoom affiché,
+    // chacun avec son effectif écrit dessous (pas de chevauchement des étiquettes).
+    const REFERENCES = [100, 1000, 5000];
+    function dessinerCercles() {
+      const f = facteur(map.getZoom());
+      const svg = document.getElementById("cercles");
+      const rayons = REFERENCES.map((n) => f * Math.sqrt(n));
+      const largeurCase = Math.max(70, 2 * rayons[2] + 10);
+      const base = 2 * rayons[2] + 4;  // ligne de base commune aux trois cercles
+      svg.setAttribute("width", 3 * largeurCase);
+      svg.setAttribute("height", base + 18);
+      svg.innerHTML = REFERENCES.map((n, i) => {
+        const cx = largeurCase * (i + 0.5);
+        return `<circle cx="${cx}" cy="${base - rayons[i]}" r="${rayons[i]}" fill="rgba(166,54,3,0.35)" stroke="#7f2704" stroke-width="1"/>`
+          + `<text x="${cx}" y="${base + 14}" font-size="12" text-anchor="middle" fill="#1f2a1f">${n.toLocaleString("fr-FR")} hab.</text>`;
+      }).join("");
+    }
+
+    // Fiche d'une commune, construite avec du texte (pas d'HTML injecté depuis les données).
+    const nombre = (v, d = 0) => Number(v).toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+    function fiche(p) {
+      const div = document.createElement("div");
+      div.className = "fiche";
+      const lignes = [
+        ["Population (2022)", `${nombre(p.population)} hab.`],
+        ["Surface totale", `${nombre(p.surf_km2, 2)} km²`],
+        ["Surface en cœur", `${nombre(p.surf_coeur_km2, 2)} km²`],
+        ["Part en cœur", `${nombre(p.part_coeur, 1)} %`],
+        ["Surface en aire d'adhésion", `${nombre(p.surf_aire_km2, 2)} km²`],
+      ];
+      const h3 = document.createElement("h3");
+      h3.textContent = p.nom;
+      const statut = document.createElement("p");
+      statut.className = "statut";
+      statut.textContent = (p.statut === "cœur" ? "A du territoire en cœur de parc" : "En aire d'adhésion seulement")
+        + ` · INSEE ${p.code_insee}`;
+      const table = document.createElement("table");
+      for (const [cle, valeur] of lignes) {
+        const tr = table.insertRow();
+        tr.insertCell().textContent = cle;
+        tr.insertCell().textContent = valeur;
+      }
+      const origine = document.createElement("p");
+      origine.className = "origine";
+      origine.textContent = "Population : INSEE, population municipale. Surfaces : calcul sur le tracé précis ADMIN EXPRESS (Lambert 93) croisé avec les limites DREAL.";
+      div.append(h3, statut, table, origine);
+      return div;
+    }
+
+    map.on("load", () => {
+      // Couches du Parc insérées sous les écritures du fond, comme au TD S3.
+      const couches = map.getStyle().layers;
+      let ecritures;
+      for (let i = couches.length - 1; i >= 0 && couches[i].type === "symbol"; i--) ecritures = couches[i].id;
+
+      const credit = "Communes : IGN, ADMIN EXPRESS COG 2026 ; population : INSEE, population municipale";
+      map.addSource("communes", { type: "vector", url: "pmtiles://donnees/communes.pmtiles", attribution: credit });
+      map.addSource("centres", { type: "vector", url: "pmtiles://donnees/centres.pmtiles" });
+      map.addSource("coeur", { type: "vector", url: "pmtiles://donnees/coeur.pmtiles",
+        attribution: "Cœur et aire d'adhésion : DREAL Nouvelle-Aquitaine, SIGENA ; Licence Ouverte 2.0" });
+
+      map.addLayer({
+        id: "communes-aplat", type: "fill", source: "communes", "source-layer": "communes",
+        paint: {
+          "fill-color": ["case", ["==", ["get", "statut"], "cœur"],
+            ["step", ["get", "part_coeur"], "#bae4b3", 15, "#74c476", 30, "#31a354", 45, "#006d2c"],
+            "#f2f7ee"],
+          "fill-opacity": 0.85,
+        },
+      }, ecritures);
+      map.addLayer({
+        id: "communes-limite", type: "line", source: "communes", "source-layer": "communes",
+        paint: { "line-color": "#6b7b6b", "line-width": ["interpolate", ["linear"], ["zoom"], 7, 0.4, 12, 1.2] },
+      }, ecritures);
+      map.addLayer({
+        id: "coeur-limite", type: "line", source: "coeur", "source-layer": "coeur",
+        paint: { "line-color": "#00441b", "line-width": ["interpolate", ["linear"], ["zoom"], 7, 1.5, 12, 3] },
+      }, ecritures);
+      map.addLayer({
+        id: "population", type: "circle", source: "centres", "source-layer": "centres",
+        layout: { "circle-sort-key": ["-", 0, ["get", "population"]] },  // grands cercles dessous
+        paint: {
+          "circle-radius": rayon,
+          "circle-color": "rgba(166,54,3,0.35)",
+          "circle-stroke-color": "#7f2704",
+          "circle-stroke-width": 1,
+        },
+      });
+
+      // Toucher (ou cliquer) une commune ouvre sa fiche.
+      map.on("click", "communes-aplat", (e) => {
+        new maplibregl.Popup({ maxWidth: "280px" })
+          .setLngLat(e.lngLat)
+          .setDOMContent(fiche(e.features[0].properties))
+          .addTo(map);
+      });
+      map.on("mouseenter", "communes-aplat", () => { map.getCanvas().style.cursor = "pointer"; });
+      map.on("mouseleave", "communes-aplat", () => { map.getCanvas().style.cursor = ""; });
+
+      dessinerCercles();
+      map.on("zoomend", dessinerCercles);
+
+      // Sur téléphone, les crédits déployés couvrent le bas de la carte : on les replie
+      // derrière le bouton (i). Ils restent aussi écrits en entier dans la légende.
+      if (petitEcran) {
+        map.once("idle", () => {
+          document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+        });
+      }
+    });
+  </script>
+</body>
+</html>

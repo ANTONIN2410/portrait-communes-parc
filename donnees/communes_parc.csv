@@ -1,0 +1,70 @@
+code_insee,nom,departement,population,date_population,surf_km2,surf_coeur_km2,surf_aire_km2,part_coeur,statut
+64006,Accous,64,465,2022-01-01,60.68,9.3,51.37,15.3,cœur
+64062,Arudy,64,2238,2022-01-01,28.33,0.0,28.33,0.0,aire d'adhésion seule
+64104,Bedous,64,574,2022-01-01,11.7,0.0,11.7,0.0,aire d'adhésion seule
+64116,Bescat,64,248,2022-01-01,6.9,0.0,6.9,0.0,aire d'adhésion seule
+64127,Bielle,64,377,2022-01-01,25.52,0.0,25.52,0.0,aire d'adhésion seule
+64128,Bilhères,64,155,2022-01-01,17.28,0.0,17.28,0.0,aire d'adhésion seule
+64136,Borce,64,114,2022-01-01,58.27,26.59,31.6,45.6,cœur
+64175,Castet,64,141,2022-01-01,23.6,0.0,23.6,0.0,aire d'adhésion seule
+64185,Cette-Eygun,64,59,2022-01-01,19.13,0.0,19.13,0.0,aire d'adhésion seule
+64206,Escot,64,120,2022-01-01,22.74,0.0,22.74,0.0,aire d'adhésion seule
+64223,Etsaut,64,63,2022-01-01,34.97,5.15,29.82,14.7,cœur
+64280,Izeste,64,441,2022-01-01,6.95,0.0,6.95,0.0,aire d'adhésion seule
+64320,Laruns,64,1178,2022-01-01,248.66,77.96,0.0,31.4,cœur
+64336,Lescun,64,167,2022-01-01,61.77,7.29,0.0,11.8,cœur
+64354,Louvie-Soubiron,64,130,2022-01-01,26.48,0.0,26.48,0.0,aire d'adhésion seule
+64363,Lys,64,322,2022-01-01,15.49,0.0,15.49,0.0,aire d'adhésion seule
+64522,Sévignacq-Meyracq,64,573,2022-01-01,14.93,0.0,14.93,0.0,aire d'adhésion seule
+64542,Urdos,64,70,2022-01-01,36.66,22.28,0.0,60.8,cœur
+65001,Adast,65,302,2022-01-01,1.07,0.0,1.07,0.0,aire d'adhésion seule
+65006,Ancizan,65,286,2022-01-01,41.57,0.0,41.57,0.0,aire d'adhésion seule
+65017,Aragnouet,65,286,2022-01-01,108.52,31.44,0.0,29.0,cœur
+65018,Arbéost,65,78,2022-01-01,15.18,0.0,15.18,0.0,aire d'adhésion seule
+65021,Arcizans-Avant,65,392,2022-01-01,14.92,0.0,14.92,0.0,aire d'adhésion seule
+65022,Arcizans-Dessus,65,115,2022-01-01,5.22,0.0,5.22,0.0,aire d'adhésion seule
+65025,Argelès-Gazost,65,2805,2022-01-01,3.09,0.0,3.09,0.0,aire d'adhésion seule
+65029,Arras-en-Lavedan,65,494,2022-01-01,25.23,0.0,25.23,0.0,aire d'adhésion seule
+65032,Arrens-Marsous,65,696,2022-01-01,99.33,34.97,64.31,35.2,cœur
+65036,Artalens-Souin,65,135,2022-01-01,3.89,0.0,3.89,0.0,aire d'adhésion seule
+65039,Aspin-Aure,65,41,2022-01-01,12.21,0.0,12.21,0.0,aire d'adhésion seule
+65045,Aucun,65,254,2022-01-01,13.05,0.0,13.05,0.0,aire d'adhésion seule
+65046,Aulon,65,99,2022-01-01,28.7,0.0,28.7,0.0,aire d'adhésion seule
+65055,Ayros-Arbouix,65,345,2022-01-01,2.76,0.0,2.75,0.0,aire d'adhésion seule
+65059,Bagnères-de-Bigorre,65,7060,2022-01-01,126.14,0.0,39.31,0.0,aire d'adhésion seule
+65075,Bazus-Aure,65,144,2022-01-01,1.92,0.0,1.92,0.0,aire d'adhésion seule
+65077,Beaucens,65,417,2022-01-01,36.94,0.0,36.94,0.0,aire d'adhésion seule
+65089,Betpouey,65,80,2022-01-01,17.34,0.41,16.93,2.4,cœur
+65112,Bun,65,153,2022-01-01,2.86,0.0,2.86,0.0,aire d'adhésion seule
+65117,Cadeilhan-Trachère,65,45,2022-01-01,4.8,0.0,4.8,0.0,aire d'adhésion seule
+65123,Campan,65,1264,2022-01-01,97.3,0.0,42.55,0.0,aire d'adhésion seule
+65138,Cauterets,65,859,2022-01-01,158.31,84.32,73.93,53.3,cœur
+65145,Chèze,65,49,2022-01-01,10.37,0.0,10.37,0.0,aire d'adhésion seule
+65168,Esquièze-Sère,65,417,2022-01-01,1.53,0.0,1.53,0.0,aire d'adhésion seule
+65169,Estaing,65,94,2022-01-01,74.66,32.98,41.67,44.2,cœur
+65173,Esterre,65,186,2022-01-01,1.82,0.0,1.82,0.0,aire d'adhésion seule
+65176,Ferrières,65,87,2022-01-01,17.31,0.0,17.31,0.0,aire d'adhésion seule
+65182,Gaillagos,65,126,2022-01-01,8.52,0.0,8.52,0.0,aire d'adhésion seule
+65192,Gavarnie-Gèdre,65,341,2022-01-01,226.97,111.73,115.06,49.2,cœur
+65210,Grust,65,37,2022-01-01,10.06,0.0,10.06,0.0,aire d'adhésion seule
+65211,Guchan,65,149,2022-01-01,2.64,0.0,2.64,0.0,aire d'adhésion seule
+65212,Guchen,65,313,2022-01-01,5.69,0.0,5.69,0.0,aire d'adhésion seule
+65267,Lau-Balagnas,65,508,2022-01-01,2.97,0.0,2.97,0.0,aire d'adhésion seule
+65295,Luz-Saint-Sauveur,65,914,2022-01-01,50.83,10.36,40.47,20.4,cœur
+65362,Pierrefitte-Nestalas,65,1101,2022-01-01,1.73,0.0,1.73,0.0,aire d'adhésion seule
+65371,Préchac,65,240,2022-01-01,1.63,0.0,1.63,0.0,aire d'adhésion seule
+65388,Saint-Lary-Soulan,65,837,2022-01-01,91.35,0.0,91.35,0.0,aire d'adhésion seule
+65396,Saint-Savin,65,366,2022-01-01,3.9,0.0,3.9,0.0,aire d'adhésion seule
+65399,Saligos,65,89,2022-01-01,7.21,0.0,7.21,0.0,aire d'adhésion seule
+65413,Sazos,65,152,2022-01-01,30.21,0.0,30.21,0.0,aire d'adhésion seule
+65424,Sers,65,109,2022-01-01,30.69,0.0,30.69,0.0,aire d'adhésion seule
+65428,Sireix,65,61,2022-01-01,1.72,0.0,1.72,0.0,aire d'adhésion seule
+65450,Tramezaïgues,65,35,2022-01-01,35.1,0.0,35.1,0.0,aire d'adhésion seule
+65458,Uz,65,38,2022-01-01,2.46,0.0,2.46,0.0,aire d'adhésion seule
+65463,Viella,65,83,2022-01-01,3.27,0.0,3.27,0.0,aire d'adhésion seule
+65465,Vielle-Aure,65,304,2022-01-01,35.43,0.0,35.43,0.0,aire d'adhésion seule
+65469,Viey,65,19,2022-01-01,6.03,0.0,6.03,0.0,aire d'adhésion seule
+65471,Vignec,65,201,2022-01-01,6.71,0.0,6.71,0.0,aire d'adhésion seule
+65473,Villelongue,65,353,2022-01-01,20.19,0.0,20.19,0.0,aire d'adhésion seule
+65478,Viscos,65,34,2022-01-01,6.72,0.0,6.72,0.0,aire d'adhésion seule
+65481,Barèges,65,136,2022-01-01,44.55,2.52,42.03,5.7,cœur

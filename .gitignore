@@ -1,0 +1,10 @@
+# Données brutes du TP : retéléchargées par prepare.py si besoin
+902-1-tp-communes/
+902-1-tp-communes.zip
+
+# Python
+__pycache__/
+
+# Réglages locaux de l'éditeur
+.claude/
+.vscode/
